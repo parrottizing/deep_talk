@@ -9,6 +9,8 @@ import TabNavigation from '@/components/TabNavigation';
 import CardDeck from '@/components/CardDeck';
 import FavoriteCard from '@/components/FavoriteCard';
 import ErrorState from '@/components/ErrorState';
+import LanguageSelector from '@/components/LanguageSelector';
+import { Language, getDefaultLanguage } from '@/lib/languages';
 
 const Main: React.FC = () => {
   const { user } = useTelegram();
@@ -19,6 +21,12 @@ const Main: React.FC = () => {
   const [questions, setQuestions] = useState<(string | null)[]>([]);
   const [hasError, setHasError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('Couldn\'t generate a question. Please try again.');
+  const [selectedLanguage, setSelectedLanguage] = useState<Language>(getDefaultLanguage());
+  
+  // Store selected language in localStorage
+  useEffect(() => {
+    localStorage.setItem('selectedLanguage', selectedLanguage.code);
+  }, [selectedLanguage]);
   
   // Fetch favorites query
   const favoritesQuery = useQuery<FavoritesResponse>({
@@ -39,7 +47,7 @@ const Main: React.FC = () => {
   // Draw card mutation
   const drawCardMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest('GET', '/api/question', undefined);
+      const res = await apiRequest('GET', `/api/question?lang=${selectedLanguage.code}`, undefined);
       return res.json();
     },
     onSuccess: (data) => {
@@ -56,7 +64,7 @@ const Main: React.FC = () => {
   // Fallback question mutation
   const fallbackQuestionMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest('GET', '/api/fallback-question', undefined);
+      const res = await apiRequest('GET', `/api/fallback-question?lang=${selectedLanguage.code}`, undefined);
       return res.json();
     },
     onSuccess: (data) => {
@@ -147,10 +155,16 @@ const Main: React.FC = () => {
     <div className="flex flex-col min-h-screen max-w-md mx-auto">
       <Header />
       
-      <TabNavigation 
-        activeTab={activeTab} 
-        onTabChange={setActiveTab} 
-      />
+      <div className="flex justify-between items-center px-3 py-2">
+        <TabNavigation 
+          activeTab={activeTab} 
+          onTabChange={setActiveTab} 
+        />
+        <LanguageSelector
+          selectedLanguage={selectedLanguage}
+          onLanguageChange={setSelectedLanguage}
+        />
+      </div>
       
       <main className="flex-grow flex flex-col">
         <AnimatePresence mode="wait">

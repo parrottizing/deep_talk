@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/queryClient';
-import { queryClient } from '@/lib/queryClient';
+import { apiRequest, queryClient, FavoritesResponse, QuestionResponse } from '@/lib/queryClient';
 import { useTelegram } from '@/hooks/useTelegram';
 import { Favorite } from '@/lib/types';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -28,14 +27,18 @@ const Main: React.FC = () => {
     enabled: !!userId && userId !== 'anonymous',
   });
   
+  useEffect(() => {
+    console.log('Favorites query data:', favoritesQuery.data);
+  }, [favoritesQuery.data]);
+  
   const favorites: Favorite[] = favoritesQuery.data?.favorites || [];
   const favoriteTexts = favorites.map(fav => fav.text);
   
   // Draw card mutation
-  const drawCardMutation = useMutation({
+  const drawCardMutation = useMutation<QuestionResponse>({
     mutationFn: async () => {
       const res = await apiRequest('GET', '/api/question', undefined);
-      return res.json();
+      return res.json() as Promise<QuestionResponse>;
     },
     onSuccess: (data) => {
       setQuestions(prevQuestions => [...prevQuestions, data.question]);
@@ -49,10 +52,10 @@ const Main: React.FC = () => {
   });
   
   // Fallback question mutation
-  const fallbackQuestionMutation = useMutation({
+  const fallbackQuestionMutation = useMutation<QuestionResponse>({
     mutationFn: async () => {
       const res = await apiRequest('GET', '/api/fallback-question', undefined);
-      return res.json();
+      return res.json() as Promise<QuestionResponse>;
     },
     onSuccess: (data) => {
       setQuestions(prevQuestions => [...prevQuestions, data.question]);

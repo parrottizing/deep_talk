@@ -23,6 +23,13 @@ const Main: React.FC = () => {
   // Fetch favorites query
   const favoritesQuery = useQuery<FavoritesResponse>({
     queryKey: ['/api/favorites', userId],
+    queryFn: async () => {
+      const res = await fetch(`/api/favorites/${userId}`);
+      if (!res.ok) {
+        throw new Error('Failed to fetch favorites');
+      }
+      return res.json();
+    },
     enabled: !!userId && userId !== 'anonymous',
   });
   

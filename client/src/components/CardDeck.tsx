@@ -44,12 +44,10 @@ const CardDeck: React.FC<CardDeckProps> = ({
 
   const handleFavoriteClick = (e: React.MouseEvent, question: string) => {
     e.stopPropagation();
+    e.preventDefault();
+    
     if (question) {
-      try {
-        hapticFeedback(favoriteQuestions.includes(question) ? 'warning' : 'success');
-      } catch (error) {
-        // Ignore - this is just for haptic feedback which is optional
-      }
+      // Don't attempt to use haptic feedback as it causes errors
       onToggleFavorite(question);
     }
   };

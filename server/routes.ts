@@ -49,13 +49,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get fallback question
   api.get("/fallback-question", async (req, res) => {
     try {
-      const question = await storage.getRandomQuestion();
+      // Get language code from query parameter, default to English
+      const languageCode = (req.query.lang as string) || 'en';
+      
+      const question = await storage.getRandomQuestion(languageCode);
       
       if (!question) {
         return res.status(404).json({ message: "No fallback questions available" });
       }
       
-      res.json({ question: question.text });
+      res.json({ question: question.text, languageCode: question.languageCode });
     } catch (error) {
       console.error("Error in /api/fallback-question:", error);
       res.status(500).json({ message: "Failed to get fallback question" });

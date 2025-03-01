@@ -43,17 +43,35 @@ export class MemStorage implements IStorage {
       this.questions.set(id, {
         id,
         text,
-        isFromGroq: false
+        isFromGroq: false,
+        languageCode: "en"
       });
     });
   }
 
-  async getRandomQuestion(): Promise<Question | undefined> {
+  async getRandomQuestion(languageCode?: string): Promise<Question | undefined> {
     if (this.questions.size === 0) return undefined;
     
-    const questions = Array.from(this.questions.values());
-    const randomIndex = Math.floor(Math.random() * questions.length);
-    return questions[randomIndex];
+    let filteredQuestions = Array.from(this.questions.values());
+    
+    // If a language code is provided, filter questions by that language
+    if (languageCode) {
+      const languageQuestions = filteredQuestions.filter(q => q.languageCode === languageCode);
+      
+      // If we have questions in the requested language, use them
+      // Otherwise, fall back to English questions
+      if (languageQuestions.length > 0) {
+        filteredQuestions = languageQuestions;
+      } else {
+        filteredQuestions = filteredQuestions.filter(q => q.languageCode === 'en');
+      }
+    }
+    
+    // If we still have no questions after filtering, return undefined
+    if (filteredQuestions.length === 0) return undefined;
+    
+    const randomIndex = Math.floor(Math.random() * filteredQuestions.length);
+    return filteredQuestions[randomIndex];
   }
 
   async getFavoritesByUserId(userId: string): Promise<Favorite[]> {
@@ -90,7 +108,8 @@ export class MemStorage implements IStorage {
     const question: Question = { 
       ...insertQuestion, 
       id,
-      isFromGroq: insertQuestion.isFromGroq ?? false
+      isFromGroq: insertQuestion.isFromGroq ?? false,
+      languageCode: insertQuestion.languageCode ?? 'en'
     };
     this.questions.set(id, question);
     return question;

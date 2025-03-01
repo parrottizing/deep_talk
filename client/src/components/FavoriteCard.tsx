@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart } from 'lucide-react';
+import { Heart, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface FavoriteCardProps {
@@ -9,30 +9,28 @@ interface FavoriteCardProps {
 
 const FavoriteCard: React.FC<FavoriteCardProps> = ({ text, onRemove }) => {
   return (
-    <motion.div 
-      className="playing-card relative w-full p-6 mb-4"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
-      transition={{ duration: 0.3 }}
-    >
-      {/* Card corners */}
-      <div className="absolute top-3 left-3 text-[#D32F2F] font-bold">Q</div>
-      <div className="absolute bottom-3 right-3 text-[#D32F2F] font-bold rotate-180">Q</div>
-      
-      {/* Card content */}
-      <div className="pt-6">
-        <p className="text-lg font-medium text-gray-800">{text}</p>
+    <div className="relative w-full bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden mb-3">
+      <div className="flex items-center p-3">
+        {/* Favorite indicator */}
+        <div className="flex-shrink-0 mr-3">
+          <Heart className="h-5 w-5 text-[#D32F2F] fill-[#D32F2F]" />
+        </div>
+        
+        {/* Question text */}
+        <div className="flex-grow pr-8">
+          <p className="text-sm font-medium text-gray-800">{text}</p>
+        </div>
+        
+        {/* Remove button */}
+        <button 
+          className="absolute right-2 top-2 text-gray-400 hover:text-[#D32F2F] focus:outline-none transition-colors rounded-full p-1"
+          onClick={onRemove}
+          aria-label="Remove from favorites"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </div>
-      
-      {/* Remove button */}
-      <button 
-        className="absolute bottom-3 left-3 text-[#D32F2F] focus:outline-none transition-colors"
-        onClick={onRemove}
-      >
-        <Heart className="h-5 w-5 fill-[#D32F2F]" />
-      </button>
-    </motion.div>
+    </div>
   );
 };
 

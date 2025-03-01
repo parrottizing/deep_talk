@@ -9,19 +9,21 @@ interface TabNavigationProps {
 
 const TabNavigation: React.FC<TabNavigationProps> = ({ activeTab, onTabChange }) => {
   return (
-    <div className="flex border-b border-gray-200 bg-white">
-      <TabButton 
-        isActive={activeTab === 'questions'} 
-        onClick={() => onTabChange('questions')}
-        icon={<Shuffle className="h-5 w-5" />}
-        label="Cards" 
-      />
-      <TabButton 
-        isActive={activeTab === 'favorites'} 
-        onClick={() => onTabChange('favorites')}
-        icon={<Heart className="h-5 w-5" />}
-        label="Favorites" 
-      />
+    <div className="flex justify-center shadow-sm bg-white sticky top-0 z-10">
+      <div className="flex w-full max-w-md">
+        <TabButton 
+          isActive={activeTab === 'questions'} 
+          onClick={() => onTabChange('questions')}
+          icon={<Shuffle className="h-4 w-4" />}
+          label="Cards" 
+        />
+        <TabButton 
+          isActive={activeTab === 'favorites'} 
+          onClick={() => onTabChange('favorites')}
+          icon={<Heart className="h-4 w-4" />}
+          label="Favorites" 
+        />
+      </div>
     </div>
   );
 };
@@ -36,13 +38,13 @@ interface TabButtonProps {
 const TabButton: React.FC<TabButtonProps> = ({ isActive, onClick, icon, label }) => {
   return (
     <button
-      className={`flex-1 py-3 flex flex-col items-center justify-center relative ${
-        isActive ? 'text-[#D32F2F]' : 'text-gray-500'
+      className={`flex-1 py-3 flex items-center justify-center gap-2 relative transition-colors ${
+        isActive ? 'text-[#D32F2F]' : 'text-gray-500 hover:text-gray-700'
       }`}
       onClick={onClick}
     >
       {icon}
-      <span className="mt-1 text-xs font-medium">{label}</span>
+      <span className="text-xs font-medium">{label}</span>
       
       {isActive && (
         <motion.div

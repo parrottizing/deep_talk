@@ -208,23 +208,31 @@ const Main: React.FC = () => {
                   </button>
                 </div>
               ) : (
-                <div className="space-y-3 p-4">
-                  <AnimatePresence>
-                    {favorites.map((favorite) => (
-                      <motion.div 
-                        key={favorite.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -20 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <FavoriteCard 
-                          text={favorite.text} 
-                          onRemove={() => handleRemoveFavorite(favorite.text)}
-                        />
-                      </motion.div>
-                    ))}
-                  </AnimatePresence>
+                <div className="p-3">
+                  {/* Header with count */}
+                  <div className="flex items-center justify-between mb-3 pb-2 border-b border-gray-100">
+                    <h2 className="font-medium text-gray-700">Your Favorite Questions ({favorites.length})</h2>
+                  </div>
+                  
+                  {/* List of favorites */}
+                  <div className="overflow-y-auto max-h-[calc(100vh-200px)]">
+                    <AnimatePresence>
+                      {favorites.map((favorite) => (
+                        <motion.div 
+                          key={favorite.id}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, x: -10 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <FavoriteCard 
+                            text={favorite.text} 
+                            onRemove={() => handleRemoveFavorite(favorite.text)}
+                          />
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
+                  </div>
                 </div>
               )}
             </motion.div>

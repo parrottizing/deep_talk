@@ -66,15 +66,10 @@ const CardDeck: React.FC<CardDeckProps> = ({
             className="embla__slide flex-[0_0_100%] min-w-0 relative px-4 py-2 h-full"
           >
             <motion.div 
-              className="playing-card relative w-full h-full bg-white rounded-lg flex flex-col overflow-hidden"
-              initial={{ scale: 0.95, opacity: 0.8 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.3 }}
-              style={{
-                boxShadow: '0 8px 16px rgba(0, 0, 0, 0.1)',
-                border: '1px solid #e0e0e0',
-                backgroundImage: 'radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 1), rgba(252, 252, 252, 0.7) 40%)',
-              }}
+              className="playing-card relative w-full h-full flex flex-col overflow-hidden"
+              initial={{ scale: 0.95, opacity: 0.8, rotateY: '-5deg' }}
+              animate={{ scale: 1, opacity: 1, rotateY: '0deg' }}
+              transition={{ duration: 0.5, type: 'spring', stiffness: 300, damping: 30 }}
             >
               {/* Card corners */}
               <div className="absolute top-3 left-3 text-[#D32F2F] font-bold">Q</div>

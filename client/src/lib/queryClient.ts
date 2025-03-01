@@ -5,6 +5,7 @@ export interface FavoritesResponse {
   favorites: {
     id: number;
     text: string;
+    userId?: string;
   }[];
 }
 

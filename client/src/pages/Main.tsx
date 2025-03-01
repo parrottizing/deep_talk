@@ -8,7 +8,6 @@ import Header from '@/components/Header';
 import TabNavigation from '@/components/TabNavigation';
 import CardDeck from '@/components/CardDeck';
 import FavoriteCard from '@/components/FavoriteCard';
-import Footer from '@/components/Footer';
 import ErrorState from '@/components/ErrorState';
 
 const Main: React.FC = () => {
@@ -17,28 +16,24 @@ const Main: React.FC = () => {
   
   // State for the application
   const [activeTab, setActiveTab] = useState<'questions' | 'favorites'>('questions');
-  const [questions, setQuestions] = useState<(string | null)[]>(['']);
+  const [questions, setQuestions] = useState<(string | null)[]>([]);
   const [hasError, setHasError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('Couldn\'t generate a question. Please try again.');
   
   // Fetch favorites query
-  const favoritesQuery = useQuery({
+  const favoritesQuery = useQuery<FavoritesResponse>({
     queryKey: ['/api/favorites', userId],
     enabled: !!userId && userId !== 'anonymous',
   });
-  
-  useEffect(() => {
-    console.log('Favorites query data:', favoritesQuery.data);
-  }, [favoritesQuery.data]);
   
   const favorites: Favorite[] = favoritesQuery.data?.favorites || [];
   const favoriteTexts = favorites.map(fav => fav.text);
   
   // Draw card mutation
-  const drawCardMutation = useMutation<QuestionResponse>({
+  const drawCardMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest('GET', '/api/question', undefined);
-      return res.json() as Promise<QuestionResponse>;
+      return res.json();
     },
     onSuccess: (data) => {
       setQuestions(prevQuestions => [...prevQuestions, data.question]);
@@ -52,10 +47,10 @@ const Main: React.FC = () => {
   });
   
   // Fallback question mutation
-  const fallbackQuestionMutation = useMutation<QuestionResponse>({
+  const fallbackQuestionMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest('GET', '/api/fallback-question', undefined);
-      return res.json() as Promise<QuestionResponse>;
+      return res.json();
     },
     onSuccess: (data) => {
       setQuestions(prevQuestions => [...prevQuestions, data.question]);
@@ -67,31 +62,18 @@ const Main: React.FC = () => {
     }
   });
   
-  // Add to favorites mutation
-  const addFavoriteMutation = useMutation({
-    mutationFn: async (questionText: string) => {
-      const res = await apiRequest('POST', '/api/favorites', { userId, questionText });
+  // Toggle favorite mutation
+  const toggleFavoriteMutation = useMutation({
+    mutationFn: async ({ questionText, isFavorite }: { questionText: string, isFavorite: boolean }) => {
+      const method = isFavorite ? 'DELETE' : 'POST';
+      const res = await apiRequest(method, '/api/favorites', { userId, questionText });
       return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/favorites', userId] });
     },
     onError: (error) => {
-      console.error('Error adding favorite:', error);
-    }
-  });
-  
-  // Remove from favorites mutation
-  const removeFavoriteMutation = useMutation({
-    mutationFn: async (questionText: string) => {
-      const res = await apiRequest('DELETE', '/api/favorites', { userId, questionText });
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/favorites', userId] });
-    },
-    onError: (error) => {
-      console.error('Error removing favorite:', error);
+      console.error('Error toggling favorite:', error);
     }
   });
   
@@ -112,23 +94,25 @@ const Main: React.FC = () => {
     if (!questionText) return;
     
     const isFavorite = favoriteTexts.includes(questionText);
+    toggleFavoriteMutation.mutate({ questionText, isFavorite });
     
-    if (isFavorite) {
-      removeFavoriteMutation.mutate(questionText);
-    } else {
-      addFavoriteMutation.mutate(questionText);
-    }
-  }, [favoriteTexts, addFavoriteMutation, removeFavoriteMutation]);
+  }, [favoriteTexts, toggleFavoriteMutation]);
+  
+  // Remove a favorite
+  const handleRemoveFavorite = useCallback((questionText: string) => {
+    if (!questionText) return;
+    toggleFavoriteMutation.mutate({ questionText, isFavorite: true });
+  }, [toggleFavoriteMutation]);
   
   // Get an initial question when the component mounts
   useEffect(() => {
-    if (questions.length <= 1 && !drawCardMutation.isPending) {
+    if (questions.length === 0 && !drawCardMutation.isPending) {
       drawCardMutation.mutate();
     }
-  }, [questions, drawCardMutation]);
+  }, [questions.length, drawCardMutation]);
 
   return (
-    <div className="flex flex-col min-h-screen max-w-md mx-auto bg-gradient-to-b from-white to-gray-50">
+    <div className="flex flex-col min-h-screen max-w-md mx-auto">
       <Header />
       
       <TabNavigation 
@@ -136,7 +120,7 @@ const Main: React.FC = () => {
         onTabChange={setActiveTab} 
       />
       
-      <main className="flex-grow flex flex-col p-4">
+      <main className="flex-grow flex flex-col">
         <AnimatePresence mode="wait">
           {activeTab === 'questions' && (
             <motion.div 
@@ -147,7 +131,7 @@ const Main: React.FC = () => {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
             >
-              <div className="flex-grow flex flex-col justify-center">
+              <div className="flex-grow flex flex-col justify-center items-center">
                 <CardDeck 
                   questions={questions}
                   isLoading={drawCardMutation.isPending}
@@ -163,10 +147,6 @@ const Main: React.FC = () => {
                   onUseFallback={handleUseFallback}
                 />
               )}
-              
-              <div className="text-center text-sm text-gray-500 mt-4">
-                <p>Swipe to see more questions</p>
-              </div>
             </motion.div>
           )}
           
@@ -189,14 +169,14 @@ const Main: React.FC = () => {
                   <h3 className="text-xl font-medium text-gray-700 mb-2">No favorites yet</h3>
                   <p className="text-gray-500 mb-4">Tap the heart icon on questions you love</p>
                   <button 
-                    className="px-4 py-2 bg-[#2AABEE] text-white rounded-lg shadow-sm"
+                    className="px-4 py-2 bg-[#D32F2F] text-white rounded-lg shadow-sm"
                     onClick={() => setActiveTab('questions')}
                   >
                     Browse Questions
                   </button>
                 </div>
               ) : (
-                <div className="space-y-3 py-4">
+                <div className="space-y-3 p-4">
                   <AnimatePresence>
                     {favorites.map((favorite) => (
                       <motion.div 
@@ -208,7 +188,7 @@ const Main: React.FC = () => {
                       >
                         <FavoriteCard 
                           text={favorite.text} 
-                          onRemove={() => removeFavoriteMutation.mutate(favorite.text)}
+                          onRemove={() => handleRemoveFavorite(favorite.text)}
                         />
                       </motion.div>
                     ))}
@@ -219,8 +199,6 @@ const Main: React.FC = () => {
           )}
         </AnimatePresence>
       </main>
-      
-      <Footer />
     </div>
   );
 };

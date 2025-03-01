@@ -46,9 +46,14 @@ const CardDeck: React.FC<CardDeckProps> = ({
     e.stopPropagation();
     e.preventDefault();
     
-    if (question) {
-      // Don't attempt to use haptic feedback as it causes errors
-      onToggleFavorite(question);
+    try {
+      if (question) {
+        console.log('Toggling favorite for question:', question);
+        // Don't attempt to use haptic feedback as it causes errors
+        onToggleFavorite(question);
+      }
+    } catch (error) {
+      console.error('Error toggling favorite in CardDeck:', error);
     }
   };
 

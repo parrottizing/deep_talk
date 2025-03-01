@@ -69,18 +69,57 @@ const Main: React.FC = () => {
     }
   });
   
-  // Toggle favorite mutation
-  const toggleFavoriteMutation = useMutation({
-    mutationFn: async ({ questionText, isFavorite }: { questionText: string, isFavorite: boolean }) => {
-      const method = isFavorite ? 'DELETE' : 'POST';
-      const res = await apiRequest(method, '/api/favorites', { userId, questionText });
-      return res.json();
+  // Add to favorites mutation
+  const addFavoriteMutation = useMutation({
+    mutationFn: async (questionText: string) => {
+      try {
+        const res = await fetch('/api/favorites', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ userId, questionText })
+        });
+        
+        if (!res.ok) {
+          throw new Error(`Failed to add favorite: ${res.status}`);
+        }
+        
+        return res.json();
+      } catch (error) {
+        console.error('Error adding favorite:', error);
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/favorites', userId] });
+    }
+  });
+  
+  // Remove from favorites mutation
+  const removeFavoriteMutation = useMutation({
+    mutationFn: async (questionText: string) => {
+      try {
+        const res = await fetch('/api/favorites', {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ userId, questionText })
+        });
+        
+        if (!res.ok) {
+          throw new Error(`Failed to remove favorite: ${res.status}`);
+        }
+        
+        return res.json();
+      } catch (error) {
+        console.error('Error removing favorite:', error);
+        throw error;
+      }
     },
-    onError: (error) => {
-      console.error('Error toggling favorite:', error);
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/favorites', userId] });
     }
   });
   
@@ -101,15 +140,19 @@ const Main: React.FC = () => {
     if (!questionText) return;
     
     const isFavorite = favoriteTexts.includes(questionText);
-    toggleFavoriteMutation.mutate({ questionText, isFavorite });
+    if (isFavorite) {
+      removeFavoriteMutation.mutate(questionText);
+    } else {
+      addFavoriteMutation.mutate(questionText);
+    }
     
-  }, [favoriteTexts, toggleFavoriteMutation]);
+  }, [favoriteTexts, addFavoriteMutation, removeFavoriteMutation]);
   
   // Remove a favorite
   const handleRemoveFavorite = useCallback((questionText: string) => {
     if (!questionText) return;
-    toggleFavoriteMutation.mutate({ questionText, isFavorite: true });
-  }, [toggleFavoriteMutation]);
+    removeFavoriteMutation.mutate(questionText);
+  }, [removeFavoriteMutation]);
   
   // Get an initial question when the component mounts
   useEffect(() => {

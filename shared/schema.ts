@@ -17,11 +17,13 @@ export const questions = pgTable("questions", {
   id: serial("id").primaryKey(),
   text: text("text").notNull(),
   isFromGroq: boolean("is_from_groq").notNull().default(true),
+  languageCode: text("language_code").default("en"),
 });
 
 export const insertQuestionSchema = createInsertSchema(questions).pick({
   text: true,
   isFromGroq: true,
+  languageCode: true,
 });
 
 export const favorites = pgTable("favorites", {

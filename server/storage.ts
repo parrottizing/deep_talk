@@ -4,7 +4,7 @@ import { favorites, type Favorite, type InsertFavorite, type Question, type Inse
 // you might need
 
 export interface IStorage {
-  getRandomQuestion(): Promise<Question | undefined>;
+  getRandomQuestion(languageCode?: string): Promise<Question | undefined>;
   getFavoritesByUserId(userId: string): Promise<Favorite[]>;
   addFavorite(favorite: InsertFavorite): Promise<Favorite>;
   removeFavorite(id: number): Promise<boolean>;

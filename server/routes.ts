@@ -12,22 +12,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get a new question (either from Groq or fallback)
   api.get("/question", async (req, res) => {
     try {
+      // Get language code from query parameter, default to English
+      const languageCode = (req.query.lang as string) || 'en';
       let questionText;
       
       try {
-        // Try to get a question from Groq
-        questionText = await generateQuestion();
+        // Try to get a question from Groq with the specified language
+        questionText = await generateQuestion(languageCode);
         
         // Save the question to storage
         await storage.saveQuestion({
           text: questionText,
-          isFromGroq: true
+          isFromGroq: true,
+          languageCode
         });
       } catch (error) {
         console.error("Failed to generate question from Groq, using fallback:", error);
         
         // Get a random fallback question from storage
-        const fallbackQuestion = await storage.getRandomQuestion();
+        const fallbackQuestion = await storage.getRandomQuestion(languageCode);
         
         if (!fallbackQuestion) {
           return res.status(500).json({ message: "Failed to generate a question and no fallbacks available" });
@@ -36,7 +39,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         questionText = fallbackQuestion.text;
       }
       
-      res.json({ question: questionText });
+      res.json({ question: questionText, languageCode });
     } catch (error) {
       console.error("Error in /api/question:", error);
       res.status(500).json({ message: "Failed to generate question" });

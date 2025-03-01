@@ -69,10 +69,13 @@ const Main: React.FC = () => {
     }
   });
   
-  // Add to favorites mutation
-  const addFavoriteMutation = useMutation({
+  // Toggle favorites mutation (single mutation that handles both add and remove)
+  const toggleFavoriteMutation = useMutation({
     mutationFn: async (questionText: string) => {
       try {
+        console.log('Toggling favorite for text:', questionText);
+        
+        // We're using POST for both adding and removing (server handles toggle logic)
         const res = await fetch('/api/favorites', {
           method: 'POST',
           headers: {
@@ -82,44 +85,26 @@ const Main: React.FC = () => {
         });
         
         if (!res.ok) {
-          throw new Error(`Failed to add favorite: ${res.status}`);
+          console.error(`Server error: ${res.status} ${res.statusText}`);
+          throw new Error(`Failed to toggle favorite: ${res.status}`);
         }
         
-        return res.json();
+        const result = await res.json();
+        console.log('Toggle result:', result);
+        return result;
       } catch (error) {
-        console.error('Error adding favorite:', error);
+        console.error('Error toggling favorite:', error);
         throw error;
       }
     },
     onSuccess: () => {
+      // Force refresh the favorites list
       queryClient.invalidateQueries({ queryKey: ['/api/favorites', userId] });
-    }
-  });
-  
-  // Remove from favorites mutation
-  const removeFavoriteMutation = useMutation({
-    mutationFn: async (questionText: string) => {
-      try {
-        const res = await fetch('/api/favorites', {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ userId, questionText })
-        });
-        
-        if (!res.ok) {
-          throw new Error(`Failed to remove favorite: ${res.status}`);
-        }
-        
-        return res.json();
-      } catch (error) {
-        console.error('Error removing favorite:', error);
-        throw error;
-      }
+      // Immediately optimistically update the UI by refetching
+      favoritesQuery.refetch();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/favorites', userId] });
+    onError: (error) => {
+      console.error('Mutation error:', error);
     }
   });
   
@@ -138,21 +123,18 @@ const Main: React.FC = () => {
   // Handle toggling a favorite
   const handleToggleFavorite = useCallback((questionText: string) => {
     if (!questionText) return;
-    
-    const isFavorite = favoriteTexts.includes(questionText);
-    if (isFavorite) {
-      removeFavoriteMutation.mutate(questionText);
-    } else {
-      addFavoriteMutation.mutate(questionText);
-    }
-    
-  }, [favoriteTexts, addFavoriteMutation, removeFavoriteMutation]);
+    console.log('Handling toggle favorite for:', questionText);
+    // Use the unified toggle mutation for both adding and removing
+    toggleFavoriteMutation.mutate(questionText);
+  }, [toggleFavoriteMutation]);
   
   // Remove a favorite
   const handleRemoveFavorite = useCallback((questionText: string) => {
     if (!questionText) return;
-    removeFavoriteMutation.mutate(questionText);
-  }, [removeFavoriteMutation]);
+    console.log('Handling remove favorite for:', questionText);
+    // Use the same toggle mutation for removing
+    toggleFavoriteMutation.mutate(questionText);
+  }, [toggleFavoriteMutation]);
   
   // Get an initial question when the component mounts
   useEffect(() => {

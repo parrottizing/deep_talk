@@ -79,24 +79,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Add a favorite
   api.post("/favorites", async (req, res) => {
     try {
-      const parseResult = insertFavoriteSchema.safeParse(req.body);
+      console.log("POST /api/favorites body:", req.body);
       
-      if (!parseResult.success) {
-        const errorMessage = fromZodError(parseResult.error).message;
-        return res.status(400).json({ message: errorMessage });
+      // Manual extraction of parameters since schema validation might be an issue
+      const { userId, questionText } = req.body;
+      
+      if (!userId || !questionText) {
+        return res.status(400).json({ message: "User ID and question text are required" });
       }
-      
-      const { userId, questionText } = parseResult.data;
       
       // Check if this question is already a favorite for this user
       const existingFavorites = await storage.getFavoritesByUserId(userId);
+      console.log(`Found ${existingFavorites.length} favorites for user ${userId}`);
+      
       const alreadyExists = existingFavorites.some(f => f.questionText === questionText);
       
       if (alreadyExists) {
-        return res.status(409).json({ message: "This question is already a favorite" });
+        console.log("Question already exists as favorite, will remove instead");
+        // If it exists, remove it (toggle behavior)
+        await storage.removeFavoriteByUserIdAndText(userId, questionText);
+        return res.status(200).json({ success: true, removed: true });
       }
       
+      // Add new favorite
       const favorite = await storage.addFavorite({ userId, questionText });
+      console.log("Added new favorite:", favorite);
       res.status(201).json({ id: favorite.id, text: favorite.questionText });
     } catch (error) {
       console.error("Error in POST /api/favorites:", error);

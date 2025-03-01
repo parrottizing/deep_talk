@@ -23,9 +23,14 @@ const Main: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState('Couldn\'t generate a question. Please try again.');
   const [selectedLanguage, setSelectedLanguage] = useState<Language>(getDefaultLanguage());
   
-  // Store selected language in localStorage
+  // Store selected language in localStorage and fetch a new question when language changes
   useEffect(() => {
     localStorage.setItem('selectedLanguage', selectedLanguage.code);
+    
+    // Fetch a new question when language changes (but not on initial load)
+    if (questions.length > 0) {
+      drawCardMutation.mutate();
+    }
   }, [selectedLanguage]);
   
   // Fetch favorites query

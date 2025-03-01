@@ -1,4 +1,5 @@
 import { favorites, type Favorite, type InsertFavorite, type Question, type InsertQuestion } from "@shared/schema";
+import { fallbackQuestions, multilanguageFallbacks } from "../client/src/lib/fallbacks";
 
 // modify the interface with any CRUD methods
 // you might need
@@ -24,20 +25,7 @@ export class MemStorage implements IStorage {
     this.currentQuestionId = 1;
     this.currentFavoriteId = 1;
     
-    // Add some fallback questions
-    const fallbackQuestions = [
-      "What's something you've never told anyone?",
-      "What's a belief you had as a child that you now find ridiculous?",
-      "If you could master one skill instantly, what would it be and why?",
-      "What's something you strongly believe that most people disagree with?",
-      "What life experience has shaped you the most, and how?",
-      "If you could go back in time and change one decision, what would it be?",
-      "What's the most important lesson you've learned in life so far?",
-      "What's your biggest regret and why?",
-      "What are you most grateful for in your life?",
-      "What would you do differently if you knew nobody would judge you?"
-    ];
-    
+    // Add English fallback questions
     fallbackQuestions.forEach(text => {
       const id = this.currentQuestionId++;
       this.questions.set(id, {
@@ -45,6 +33,19 @@ export class MemStorage implements IStorage {
         text,
         isFromGroq: false,
         languageCode: "en"
+      });
+    });
+    
+    // Add multilingual fallback questions
+    Object.entries(multilanguageFallbacks).forEach(([languageCode, questions]) => {
+      questions.forEach(text => {
+        const id = this.currentQuestionId++;
+        this.questions.set(id, {
+          id,
+          text,
+          isFromGroq: false,
+          languageCode
+        });
       });
     });
   }

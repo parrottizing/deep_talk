@@ -1,0 +1,22 @@
+export const fallbackQuestions = [
+  "What's something you've never told anyone?",
+  "What's a belief you had as a child that you now find ridiculous?",
+  "If you could master one skill instantly, what would it be and why?",
+  "What's something you strongly believe that most people disagree with?",
+  "What life experience has shaped you the most, and how?",
+  "If you could go back in time and change one decision, what would it be?",
+  "What's the most important lesson you've learned in life so far?",
+  "What's your biggest regret and why?",
+  "What are you most grateful for in your life?",
+  "What would you do differently if you knew nobody would judge you?",
+  "What's your relationship with your parents like, and how has it evolved?",
+  "What does success look like to you, and has your definition changed over time?",
+  "What's a dream you've given up on, and do you regret it?",
+  "When was the last time you felt truly alive?",
+  "What parts of yourself do you hide from others and why?",
+  "What's the most difficult conversation you've ever had?",
+  "How do you think others perceive you vs. how you see yourself?",
+  "What's a personal value you would never compromise on?",
+  "When do you feel most like your authentic self?",
+  "What's the most important thing you've learned from a past relationship?"
+];

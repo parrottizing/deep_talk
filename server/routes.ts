@@ -1,0 +1,134 @@
+import express, { type Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { generateQuestion } from "./groq";
+import { insertFavoriteSchema, insertQuestionSchema } from "@shared/schema";
+import { fromZodError } from "zod-validation-error";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Create API routes
+  const api = express.Router();
+  
+  // Get a new question (either from Groq or fallback)
+  api.get("/question", async (req, res) => {
+    try {
+      let questionText;
+      
+      try {
+        // Try to get a question from Groq
+        questionText = await generateQuestion();
+        
+        // Save the question to storage
+        await storage.saveQuestion({
+          text: questionText,
+          isFromGroq: true
+        });
+      } catch (error) {
+        console.error("Failed to generate question from Groq, using fallback:", error);
+        
+        // Get a random fallback question from storage
+        const fallbackQuestion = await storage.getRandomQuestion();
+        
+        if (!fallbackQuestion) {
+          return res.status(500).json({ message: "Failed to generate a question and no fallbacks available" });
+        }
+        
+        questionText = fallbackQuestion.text;
+      }
+      
+      res.json({ question: questionText });
+    } catch (error) {
+      console.error("Error in /api/question:", error);
+      res.status(500).json({ message: "Failed to generate question" });
+    }
+  });
+  
+  // Get fallback question
+  api.get("/fallback-question", async (req, res) => {
+    try {
+      const question = await storage.getRandomQuestion();
+      
+      if (!question) {
+        return res.status(404).json({ message: "No fallback questions available" });
+      }
+      
+      res.json({ question: question.text });
+    } catch (error) {
+      console.error("Error in /api/fallback-question:", error);
+      res.status(500).json({ message: "Failed to get fallback question" });
+    }
+  });
+  
+  // Get favorites for a user
+  api.get("/favorites/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+      
+      const favorites = await storage.getFavoritesByUserId(userId);
+      res.json({ favorites: favorites.map(f => ({ id: f.id, text: f.questionText })) });
+    } catch (error) {
+      console.error("Error in /api/favorites/:userId:", error);
+      res.status(500).json({ message: "Failed to get favorites" });
+    }
+  });
+  
+  // Add a favorite
+  api.post("/favorites", async (req, res) => {
+    try {
+      const parseResult = insertFavoriteSchema.safeParse(req.body);
+      
+      if (!parseResult.success) {
+        const errorMessage = fromZodError(parseResult.error).message;
+        return res.status(400).json({ message: errorMessage });
+      }
+      
+      const { userId, questionText } = parseResult.data;
+      
+      // Check if this question is already a favorite for this user
+      const existingFavorites = await storage.getFavoritesByUserId(userId);
+      const alreadyExists = existingFavorites.some(f => f.questionText === questionText);
+      
+      if (alreadyExists) {
+        return res.status(409).json({ message: "This question is already a favorite" });
+      }
+      
+      const favorite = await storage.addFavorite({ userId, questionText });
+      res.status(201).json({ id: favorite.id, text: favorite.questionText });
+    } catch (error) {
+      console.error("Error in POST /api/favorites:", error);
+      res.status(500).json({ message: "Failed to add favorite" });
+    }
+  });
+  
+  // Remove a favorite
+  api.delete("/favorites", async (req, res) => {
+    try {
+      const { userId, questionText } = req.body;
+      
+      if (!userId || !questionText) {
+        return res.status(400).json({ message: "User ID and question text are required" });
+      }
+      
+      const success = await storage.removeFavoriteByUserIdAndText(userId, questionText);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Favorite not found" });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error in DELETE /api/favorites:", error);
+      res.status(500).json({ message: "Failed to remove favorite" });
+    }
+  });
+
+  // Mount the API router
+  app.use("/api", api);
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

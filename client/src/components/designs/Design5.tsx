@@ -32,6 +32,8 @@ const navButtonMotion = {
   transition: { type: "spring", stiffness: 500, damping: 26 },
 } as const;
 
+const INDICATOR_DOT_COUNT = 7;
+
 export default function Design5({ onSwitchDesign, nextDesign }: Design5Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [language, setLanguage] = useState<Language>("en");
@@ -39,6 +41,10 @@ export default function Design5({ onSwitchDesign, nextDesign }: Design5Props) {
   const [showLanguageMenu, setShowLanguageMenu] = useState(false);
 
   const currentQuestion = questions[currentIndex];
+  const indicatorActiveIndex =
+    questions.length > 1
+      ? Math.round((currentIndex / (questions.length - 1)) * (INDICATOR_DOT_COUNT - 1))
+      : 0;
 
   const handleNext = () => {
     setDirection(1);
@@ -135,11 +141,11 @@ export default function Design5({ onSwitchDesign, nextDesign }: Design5Props) {
               </p>
               <div className="mt-8 flex items-center gap-2">
                 <div className="flex gap-1">
-                  {questions.map((_, idx) => (
+                  {Array.from({ length: INDICATOR_DOT_COUNT }, (_, idx) => (
                     <div
                       key={idx}
                       className={`h-1.5 rounded-full transition-all ${
-                        idx === currentIndex
+                        idx === indicatorActiveIndex
                           ? "w-8 bg-slate-800"
                           : "w-1.5 bg-slate-300"
                       }`}

@@ -37,6 +37,12 @@ const colors = [
   "from-purple-400 to-violet-400",
 ];
 
+const navButtonMotion = {
+  whileHover: { scale: 1.06, y: -2 },
+  whileTap: { scale: 0.92, y: 1 },
+  transition: { type: "spring", stiffness: 500, damping: 26 },
+} as const;
+
 export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [language, setLanguage] = useState<Language>("en");
@@ -143,18 +149,22 @@ export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
         </div>
 
         <div className="flex gap-4 mt-8">
-          <button
+          <motion.button
             onClick={handlePrev}
-            className="p-5 bg-white rounded-full shadow-xl hover:shadow-2xl transition-all hover:scale-110"
+            type="button"
+            className="p-5 bg-white rounded-full shadow-xl transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+            {...navButtonMotion}
           >
             <SkipBack className="w-7 h-7 text-gray-800" />
-          </button>
-          <button
+          </motion.button>
+          <motion.button
             onClick={handleNext}
-            className="p-5 bg-white rounded-full shadow-xl hover:shadow-2xl transition-all hover:scale-110"
+            type="button"
+            className="p-5 bg-white rounded-full shadow-xl transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+            {...navButtonMotion}
           >
             <SkipForward className="w-7 h-7 text-gray-800" />
-          </button>
+          </motion.button>
         </div>
 
         <p className="mt-6 text-base text-white font-bold drop-shadow-lg">

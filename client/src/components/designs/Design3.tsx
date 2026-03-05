@@ -26,6 +26,12 @@ const variants = {
   }),
 };
 
+const navButtonMotion = {
+  whileHover: { scale: 1.06, y: -2 },
+  whileTap: { scale: 0.92, y: 1 },
+  transition: { type: "spring", stiffness: 500, damping: 26 },
+} as const;
+
 export default function Design3({ onSwitchDesign, nextDesign }: Design3Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [language, setLanguage] = useState<Language>("en");
@@ -133,18 +139,22 @@ export default function Design3({ onSwitchDesign, nextDesign }: Design3Props) {
         </div>
 
         <div className="flex gap-6 mt-8">
-          <button
+          <motion.button
             onClick={handlePrev}
-            className="p-4 bg-gradient-to-br from-cyan-500 to-cyan-600 rounded-full shadow-lg hover:shadow-cyan-400/50 transition-all hover:scale-110"
+            type="button"
+            className="p-4 bg-gradient-to-br from-cyan-500 to-cyan-600 rounded-full shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/80 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+            {...navButtonMotion}
           >
             <ArrowLeft className="w-6 h-6 text-gray-900" />
-          </button>
-          <button
+          </motion.button>
+          <motion.button
             onClick={handleNext}
-            className="p-4 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full shadow-lg hover:shadow-purple-400/50 transition-all hover:scale-110"
+            type="button"
+            className="p-4 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300/80 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+            {...navButtonMotion}
           >
             <ArrowRight className="w-6 h-6 text-white" />
-          </button>
+          </motion.button>
         </div>
 
         <p className="mt-6 text-sm text-cyan-400 font-medium">

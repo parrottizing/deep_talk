@@ -26,6 +26,12 @@ const variants = {
   }),
 };
 
+const navButtonMotion = {
+  whileHover: { scale: 1.06, y: -2 },
+  whileTap: { scale: 0.92, y: 1 },
+  transition: { type: "spring", stiffness: 500, damping: 26 },
+} as const;
+
 export default function Design5({ onSwitchDesign, nextDesign }: Design5Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [language, setLanguage] = useState<Language>("en");
@@ -146,18 +152,22 @@ export default function Design5({ onSwitchDesign, nextDesign }: Design5Props) {
         </div>
 
         <div className="flex gap-4 mt-8">
-          <button
+          <motion.button
             onClick={handlePrev}
-            className="p-4 bg-white/70 backdrop-blur-xl rounded-full shadow-lg hover:shadow-xl transition-all border border-white/50 hover:scale-110"
+            type="button"
+            className="p-4 bg-white/70 backdrop-blur-xl rounded-full shadow-lg border border-white/50 transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/90 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+            {...navButtonMotion}
           >
             <ChevronLeft className="w-6 h-6 text-slate-700" />
-          </button>
-          <button
+          </motion.button>
+          <motion.button
             onClick={handleNext}
-            className="p-4 bg-white/70 backdrop-blur-xl rounded-full shadow-lg hover:shadow-xl transition-all border border-white/50 hover:scale-110"
+            type="button"
+            className="p-4 bg-white/70 backdrop-blur-xl rounded-full shadow-lg border border-white/50 transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/90 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+            {...navButtonMotion}
           >
             <ChevronRight className="w-6 h-6 text-slate-700" />
-          </button>
+          </motion.button>
         </div>
 
         <p className="mt-6 text-sm text-slate-600">

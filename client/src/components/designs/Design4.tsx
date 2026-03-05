@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
-import { Languages, RefreshCw, SkipBack, SkipForward } from "lucide-react";
+import { Globe2, RefreshCw, SkipBack, SkipForward } from "lucide-react";
 import { questions, type Language, languageNames } from "@/lib/hardcodedQuestions";
 
 interface Design4Props {
@@ -85,10 +85,12 @@ export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
           </button>
           <button
             onClick={() => setShowLanguageMenu(!showLanguageMenu)}
-            className="p-3 rounded-2xl bg-white hover:bg-white/90 transition-all shadow-lg"
+            className="p-2 rounded-2xl bg-white hover:bg-white/90 transition-all shadow-lg"
             aria-label="Choose language"
           >
-            <Languages className="w-6 h-6 text-gray-800" />
+            <span className={`w-8 h-8 rounded-full bg-gradient-to-br ${bgColor} flex items-center justify-center shadow-sm`}>
+              <Globe2 className="w-5 h-5 text-white" />
+            </span>
           </button>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
-import { ArrowLeft, ArrowRight, Languages, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Globe, RefreshCw } from "lucide-react";
 import { questions, type Language, languageNames } from "@/lib/hardcodedQuestions";
 
 interface Design3Props {
@@ -75,10 +75,12 @@ export default function Design3({ onSwitchDesign, nextDesign }: Design3Props) {
           </button>
           <button
             onClick={() => setShowLanguageMenu(!showLanguageMenu)}
-            className="p-2 rounded-full border-2 border-cyan-400 hover:bg-cyan-400/20 transition-all"
+            className="group relative p-[2px] rounded-full bg-gradient-to-r from-cyan-400 to-purple-400 shadow-[0_0_16px_rgba(34,211,238,0.45)] transition-all hover:shadow-[0_0_22px_rgba(168,85,247,0.45)]"
             aria-label="Choose language"
           >
-            <Languages className="w-6 h-6 text-cyan-400" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-900/90 border border-cyan-300/40">
+              <Globe className="w-5 h-5 text-cyan-300" />
+            </span>
           </button>
         </div>
       </div>

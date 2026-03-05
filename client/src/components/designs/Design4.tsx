@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { Globe2, RefreshCw, SkipBack, SkipForward } from "lucide-react";
 import { questions, type Language, languageNames } from "@/lib/hardcodedQuestions";
+import { createShuffledIndices } from "@/lib/questionOrder";
 
 interface Design4Props {
   onSwitchDesign: () => void;
@@ -77,13 +78,15 @@ const navButtonMotion = {
 } as const;
 
 export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [questionOrder] = useState<number[]>(() => createShuffledIndices(questions.length));
+  const [currentPosition, setCurrentPosition] = useState(0);
   const [language, setLanguage] = useState<Language>("en");
   const [direction, setDirection] = useState(0);
   const [showLanguageMenu, setShowLanguageMenu] = useState(false);
 
+  const currentIndex = questionOrder[currentPosition] ?? 0;
   const currentQuestion = questions[currentIndex];
-  const bgColor = colors[currentIndex % colors.length];
+  const bgColor = colors[currentPosition % colors.length];
   const activeScrollbarGradient = scrollbarGradients[bgColor];
   const menuScrollStyle = {
     "--d4-scroll-start": activeScrollbarGradient.start,
@@ -94,12 +97,12 @@ export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
 
   const handleNext = () => {
     setDirection(1);
-    setCurrentIndex((prev) => (prev + 1) % questions.length);
+    setCurrentPosition((prev) => (prev + 1) % questionOrder.length);
   };
 
   const handlePrev = () => {
     setDirection(-1);
-    setCurrentIndex((prev) => (prev - 1 + questions.length) % questions.length);
+    setCurrentPosition((prev) => (prev - 1 + questionOrder.length) % questionOrder.length);
   };
 
   const handleSwipe = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
@@ -187,7 +190,7 @@ export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
                 {currentQuestion[language]}
               </p>
               <div className={`mt-8 px-6 py-3 bg-gradient-to-r ${bgColor} text-white rounded-full font-bold shadow-lg`}>
-                Question {currentIndex + 1} of {questions.length}
+                Question {currentPosition + 1} of {questionOrder.length}
               </div>
             </motion.div>
           </AnimatePresence>

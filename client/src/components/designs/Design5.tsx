@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { ChevronLeft, ChevronRight, Globe2, RefreshCw } from "lucide-react";
 import { questions, type Language, languageNames } from "@/lib/hardcodedQuestions";
+import { createShuffledIndices } from "@/lib/questionOrder";
 
 interface Design5Props {
   onSwitchDesign: () => void;
@@ -35,25 +36,27 @@ const navButtonMotion = {
 const INDICATOR_DOT_COUNT = 7;
 
 export default function Design5({ onSwitchDesign, nextDesign }: Design5Props) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [questionOrder] = useState<number[]>(() => createShuffledIndices(questions.length));
+  const [currentPosition, setCurrentPosition] = useState(0);
   const [language, setLanguage] = useState<Language>("en");
   const [direction, setDirection] = useState(0);
   const [showLanguageMenu, setShowLanguageMenu] = useState(false);
 
+  const currentIndex = questionOrder[currentPosition] ?? 0;
   const currentQuestion = questions[currentIndex];
   const indicatorActiveIndex =
-    questions.length > 1
-      ? Math.round((currentIndex / (questions.length - 1)) * (INDICATOR_DOT_COUNT - 1))
+    questionOrder.length > 1
+      ? Math.round((currentPosition / (questionOrder.length - 1)) * (INDICATOR_DOT_COUNT - 1))
       : 0;
 
   const handleNext = () => {
     setDirection(1);
-    setCurrentIndex((prev) => (prev + 1) % questions.length);
+    setCurrentPosition((prev) => (prev + 1) % questionOrder.length);
   };
 
   const handlePrev = () => {
     setDirection(-1);
-    setCurrentIndex((prev) => (prev - 1 + questions.length) % questions.length);
+    setCurrentPosition((prev) => (prev - 1 + questionOrder.length) % questionOrder.length);
   };
 
   const handleSwipe = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {

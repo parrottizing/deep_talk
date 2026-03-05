@@ -1,27 +1,27 @@
-import { deepQuestionsEn } from "./deepQuestions";
+import { questionBanks, type QuestionLanguage } from "./questions";
 
-export type Language = "en" | "es" | "de" | "fr";
+export type Language = QuestionLanguage;
 
-export interface Question {
+export type Question = {
   id: number;
-  en: string;
-  es: string;
-  de: string;
-  fr: string;
-}
+} & Record<Language, string>;
 
-// English-only source for now. Other language fields mirror English to keep UI compatibility.
-export const questions: Question[] = deepQuestionsEn.map((question, index) => ({
-  id: index + 1,
-  en: question,
-  es: question,
-  de: question,
-  fr: question,
-}));
+const baseQuestions = questionBanks.en;
+
+export const questions: Question[] = baseQuestions.map((englishQuestion, index) => {
+  const question = { id: index + 1 } as Question;
+
+  (Object.keys(questionBanks) as Language[]).forEach((languageCode) => {
+    question[languageCode] = questionBanks[languageCode][index] ?? englishQuestion;
+  });
+
+  return question;
+});
 
 export const languageNames: Record<Language, string> = {
   en: "English",
   es: "Español",
   de: "Deutsch",
   fr: "Français",
+  ru: "Русский",
 };

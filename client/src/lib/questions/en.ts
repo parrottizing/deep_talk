@@ -1,4 +1,4 @@
-export const deepQuestionsEn = [
+export const questionBankEn = [
   "What are you better at than most people you know?",
   "What's something meaningful you've recently looked up, and why did it matter to you?",
   "What is one experience that changed your life?",

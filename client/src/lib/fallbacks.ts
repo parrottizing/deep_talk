@@ -1,7 +1,7 @@
-import { deepQuestionsEn } from "./deepQuestions";
+import { questionBanks } from "./questions";
 
 // English fallback questions
-export const fallbackQuestions = deepQuestionsEn;
+export const fallbackQuestions = questionBanks.en;
 
 // Multi-language fallback questions
 interface LanguageFallbacks {
@@ -52,14 +52,7 @@ export const multilanguageFallbacks: LanguageFallbacks = {
   ],
   
   // Russian
-  'ru': [
-    "Что вы никогда никому не рассказывали?",
-    "Во что вы верили в детстве, что сейчас кажется смешным?",
-    "Если бы вы могли мгновенно освоить один навык, что бы это было и почему?",
-    "Какой самый важный урок вы извлекли из жизни до сих пор?",
-    "За что вы больше всего благодарны в своей жизни?",
-    "Что бы вы сделали по-другому, если бы знали, что никто вас не осудит?"
-  ],
+  'ru': questionBanks.ru,
   
   // Japanese
   'ja': [

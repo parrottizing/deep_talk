@@ -20,8 +20,18 @@ export const questions: Question[] = baseQuestions.map((englishQuestion, index) 
 
 export const languageNames: Record<Language, string> = {
   en: "English",
-  es: "Español",
-  de: "Deutsch",
-  fr: "Français",
   ru: "Русский",
+  zh: "中文 (普通话)",
+  yue: "廣東話",
+  ja: "日本語",
+  es: "Español",
+  hi: "हिन्दी",
+  ar: "العربية",
+  it: "Italiano",
+  ko: "한국어",
+  fr: "Français",
+  de: "Deutsch",
+  vi: "Tiếng Việt",
+  tl: "Tagalog",
+  th: "ไทย",
 };

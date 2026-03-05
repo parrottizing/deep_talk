@@ -1,0 +1,140 @@
+import { useState } from "react";
+import { AnimatePresence, motion, type PanInfo } from "framer-motion";
+import { ArrowLeft, ArrowRight, Languages } from "lucide-react";
+import { questions, type Language, languageNames } from "@/lib/hardcodedQuestions";
+
+const variants = {
+  enter: (direction: number) => ({
+    x: direction > 0 ? 300 : -300,
+    opacity: 0,
+    rotateY: direction > 0 ? 45 : -45,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    rotateY: 0,
+  },
+  exit: (direction: number) => ({
+    x: direction > 0 ? -300 : 300,
+    opacity: 0,
+    rotateY: direction > 0 ? -45 : 45,
+  }),
+};
+
+export default function Design3() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [language, setLanguage] = useState<Language>("en");
+  const [direction, setDirection] = useState(0);
+  const [showLanguageMenu, setShowLanguageMenu] = useState(false);
+
+  const currentQuestion = questions[currentIndex];
+
+  const handleNext = () => {
+    setDirection(1);
+    setCurrentIndex((prev) => (prev + 1) % questions.length);
+  };
+
+  const handlePrev = () => {
+    setDirection(-1);
+    setCurrentIndex((prev) => (prev - 1 + questions.length) % questions.length);
+  };
+
+  const handleSwipe = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (info.offset.x > 100) {
+      handlePrev();
+    } else if (info.offset.x < -100) {
+      handleNext();
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-violet-900 flex flex-col">
+      <div className="p-4 flex justify-between items-center">
+        <h1 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
+          DeepTalk
+        </h1>
+        <button
+          onClick={() => setShowLanguageMenu(!showLanguageMenu)}
+          className="p-2 rounded-full border-2 border-cyan-400 hover:bg-cyan-400/20 transition-all"
+        >
+          <Languages className="w-6 h-6 text-cyan-400" />
+        </button>
+      </div>
+
+      {showLanguageMenu && (
+        <div className="absolute top-16 right-4 bg-gray-800/95 backdrop-blur-md rounded-xl shadow-2xl p-2 z-10 border border-cyan-400/30">
+          {(Object.keys(languageNames) as Language[]).map((lang) => (
+            <button
+              key={lang}
+              onClick={() => {
+                setLanguage(lang);
+                setShowLanguageMenu(false);
+              }}
+              className={`block w-full text-left px-4 py-2 rounded-lg transition-colors ${
+                language === lang
+                  ? "bg-gradient-to-r from-cyan-400 to-purple-400 text-gray-900 font-semibold"
+                  : "text-gray-300 hover:bg-gray-700"
+              }`}
+            >
+              {languageNames[lang]}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="flex-1 flex flex-col items-center justify-center p-6">
+        <div className="w-full max-w-md" style={{ perspective: "1000px" }}>
+          <AnimatePresence initial={false} custom={direction} mode="wait">
+            <motion.div
+              key={currentIndex}
+              custom={direction}
+              variants={variants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{
+                x: { type: "spring", stiffness: 300, damping: 30 },
+                opacity: { duration: 0.3 },
+                rotateY: { duration: 0.3 },
+              }}
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={1}
+              onDragEnd={handleSwipe}
+              className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl shadow-2xl p-10 min-h-[400px] flex flex-col items-center justify-center cursor-grab active:cursor-grabbing border-2 border-cyan-400/30"
+              style={{
+                boxShadow: "0 0 40px rgba(34, 211, 238, 0.3)",
+              }}
+            >
+              <p className="text-2xl text-gray-100 text-center leading-relaxed">
+                {currentQuestion[language]}
+              </p>
+              <div className="mt-8 px-4 py-2 bg-gradient-to-r from-cyan-400 to-purple-400 text-gray-900 rounded-full text-sm font-bold">
+                {currentIndex + 1} / {questions.length}
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <div className="flex gap-6 mt-8">
+          <button
+            onClick={handlePrev}
+            className="p-4 bg-gradient-to-br from-cyan-500 to-cyan-600 rounded-full shadow-lg hover:shadow-cyan-400/50 transition-all hover:scale-110"
+          >
+            <ArrowLeft className="w-6 h-6 text-gray-900" />
+          </button>
+          <button
+            onClick={handleNext}
+            className="p-4 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full shadow-lg hover:shadow-purple-400/50 transition-all hover:scale-110"
+          >
+            <ArrowRight className="w-6 h-6 text-white" />
+          </button>
+        </div>
+
+        <p className="mt-6 text-sm text-cyan-400 font-medium">
+          Swipe to discover deeper connections
+        </p>
+      </div>
+    </div>
+  );
+}

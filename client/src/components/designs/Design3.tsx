@@ -86,7 +86,7 @@ export default function Design3({ onSwitchDesign, nextDesign }: Design3Props) {
       </div>
 
       {showLanguageMenu && (
-        <div className="absolute top-16 right-4 bg-gray-800/95 backdrop-blur-md rounded-xl shadow-2xl p-2 z-10 border border-cyan-400/30 max-h-[70dvh] overflow-y-auto overscroll-contain">
+        <div className="design3-language-scroll absolute top-16 right-4 bg-gray-800/95 backdrop-blur-md rounded-xl shadow-2xl p-2 z-10 border border-cyan-400/30 max-h-[70dvh] overflow-y-auto overscroll-contain">
           {(Object.keys(languageNames) as Language[]).map((lang) => (
             <button
               key={lang}

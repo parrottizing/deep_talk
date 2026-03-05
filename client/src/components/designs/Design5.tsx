@@ -91,7 +91,7 @@ export default function Design5({ onSwitchDesign, nextDesign }: Design5Props) {
       </div>
 
       {showLanguageMenu && (
-        <div className="absolute top-20 right-5 bg-white/90 backdrop-blur-xl rounded-2xl shadow-2xl p-2 z-10 border border-slate-200">
+        <div className="design5-language-scroll absolute top-20 right-5 bg-white/90 backdrop-blur-xl rounded-2xl shadow-2xl p-2 z-10 border border-slate-200 max-h-[70dvh] overflow-y-auto overscroll-contain">
           {(Object.keys(languageNames) as Language[]).map((lang) => (
             <button
               key={lang}

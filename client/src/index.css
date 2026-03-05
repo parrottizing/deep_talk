@@ -128,3 +128,27 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #B71C1C;
 }
+
+/* Design 5 language menu scrollbar */
+.design5-language-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 rgba(226, 232, 240, 0.55);
+}
+
+.design5-language-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.design5-language-scroll::-webkit-scrollbar-track {
+  background: rgba(226, 232, 240, 0.55);
+  border-radius: 9999px;
+}
+
+.design5-language-scroll::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 9999px;
+}
+
+.design5-language-scroll::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}

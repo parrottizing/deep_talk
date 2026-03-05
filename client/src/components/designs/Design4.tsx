@@ -94,7 +94,7 @@ export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
       </div>
 
       {showLanguageMenu && (
-        <div className="absolute top-20 right-4 bg-white rounded-2xl shadow-2xl p-2 z-10">
+        <div className="absolute top-20 right-4 bg-white rounded-2xl shadow-2xl p-2 z-10 max-h-[70dvh] overflow-y-auto overscroll-contain">
           {(Object.keys(languageNames) as Language[]).map((lang) => (
             <button
               key={lang}

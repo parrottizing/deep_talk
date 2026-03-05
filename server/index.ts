@@ -57,12 +57,41 @@ app.use((req, res, next) => {
   }
 
   // Serve on PORT when provided, otherwise default to 5000.
-  // This serves both the API and the client.
-  const port = Number(process.env.PORT) || 5000;
-  server.listen({
-    port,
-    host: "0.0.0.0",
-  }, () => {
-    log(`serving on port ${port}`);
-  });
+  // If default port is busy, automatically try the next one.
+  const requestedPort = process.env.PORT ? Number(process.env.PORT) : undefined;
+  let port = requestedPort || 5000;
+  const host = "0.0.0.0";
+
+  const listenOnPort = (listenPort: number) =>
+    new Promise<void>((resolve, reject) => {
+      const onError = (error: NodeJS.ErrnoException) => {
+        server.off("listening", onListening);
+        reject(error);
+      };
+
+      const onListening = () => {
+        server.off("error", onError);
+        resolve();
+      };
+
+      server.once("error", onError);
+      server.once("listening", onListening);
+      server.listen({ port: listenPort, host });
+    });
+
+  while (true) {
+    try {
+      await listenOnPort(port);
+      log(`serving on port ${port}`);
+      break;
+    } catch (error) {
+      const err = error as NodeJS.ErrnoException;
+      if (!requestedPort && err.code === "EADDRINUSE") {
+        port += 1;
+        continue;
+      }
+
+      throw error;
+    }
+  }
 })();

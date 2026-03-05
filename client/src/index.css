@@ -152,3 +152,36 @@
 .design5-language-scroll::-webkit-scrollbar-thumb:hover {
   background: #64748b;
 }
+
+/* Design 4 language menu scrollbar */
+.design4-language-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--d4-scroll-end, #8b5cf6) rgba(255, 255, 255, 0.72);
+}
+
+.design4-language-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.design4-language-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 9999px;
+}
+
+.design4-language-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    var(--d4-scroll-start, #f472b6),
+    var(--d4-scroll-end, #a78bfa)
+  );
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+}
+
+.design4-language-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    var(--d4-scroll-hover-start, #ec4899),
+    var(--d4-scroll-hover-end, #8b5cf6)
+  );
+}

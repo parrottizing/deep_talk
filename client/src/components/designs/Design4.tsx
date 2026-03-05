@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { Globe2, RefreshCw, SkipBack, SkipForward } from "lucide-react";
 import { questions, type Language, languageNames } from "@/lib/hardcodedQuestions";
@@ -37,6 +37,39 @@ const colors = [
   "from-purple-400 to-violet-400",
 ];
 
+const scrollbarGradients: Record<string, { start: string; end: string; hoverStart: string; hoverEnd: string }> = {
+  "from-yellow-400 to-orange-400": {
+    start: "#facc15",
+    end: "#fb923c",
+    hoverStart: "#eab308",
+    hoverEnd: "#ea580c",
+  },
+  "from-green-400 to-teal-400": {
+    start: "#4ade80",
+    end: "#2dd4bf",
+    hoverStart: "#22c55e",
+    hoverEnd: "#0d9488",
+  },
+  "from-blue-400 to-indigo-400": {
+    start: "#60a5fa",
+    end: "#818cf8",
+    hoverStart: "#3b82f6",
+    hoverEnd: "#6366f1",
+  },
+  "from-pink-400 to-rose-400": {
+    start: "#f472b6",
+    end: "#fb7185",
+    hoverStart: "#ec4899",
+    hoverEnd: "#f43f5e",
+  },
+  "from-purple-400 to-violet-400": {
+    start: "#c084fc",
+    end: "#a78bfa",
+    hoverStart: "#a855f7",
+    hoverEnd: "#8b5cf6",
+  },
+};
+
 const navButtonMotion = {
   whileHover: { scale: 1.06, y: -2 },
   whileTap: { scale: 0.92, y: 1 },
@@ -51,6 +84,13 @@ export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
 
   const currentQuestion = questions[currentIndex];
   const bgColor = colors[currentIndex % colors.length];
+  const activeScrollbarGradient = scrollbarGradients[bgColor];
+  const menuScrollStyle = {
+    "--d4-scroll-start": activeScrollbarGradient.start,
+    "--d4-scroll-end": activeScrollbarGradient.end,
+    "--d4-scroll-hover-start": activeScrollbarGradient.hoverStart,
+    "--d4-scroll-hover-end": activeScrollbarGradient.hoverEnd,
+  } as CSSProperties;
 
   const handleNext = () => {
     setDirection(1);
@@ -96,7 +136,10 @@ export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
       </div>
 
       {showLanguageMenu && (
-        <div className="absolute top-20 right-4 bg-white rounded-2xl shadow-2xl p-2 z-10 max-h-[70dvh] overflow-y-auto overscroll-contain">
+        <div
+          className="design4-language-scroll absolute top-20 right-4 bg-white rounded-2xl shadow-2xl p-2 z-10 max-h-[70dvh] overflow-y-auto overscroll-contain"
+          style={menuScrollStyle}
+        >
           {(Object.keys(languageNames) as Language[]).map((lang) => (
             <button
               key={lang}

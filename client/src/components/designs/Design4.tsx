@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
-import { Languages, SkipBack, SkipForward } from "lucide-react";
+import { Languages, RefreshCw, SkipBack, SkipForward } from "lucide-react";
 import { questions, type Language, languageNames } from "@/lib/hardcodedQuestions";
+
+interface Design4Props {
+  onSwitchDesign: () => void;
+  nextDesign: 3 | 4 | 5;
+}
 
 const variants = {
   enter: (direction: number) => ({
@@ -32,7 +37,7 @@ const colors = [
   "from-purple-400 to-violet-400",
 ];
 
-export default function Design4() {
+export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [language, setLanguage] = useState<Language>("en");
   const [direction, setDirection] = useState(0);
@@ -60,15 +65,26 @@ export default function Design4() {
   };
 
   return (
-    <div className={`min-h-screen bg-gradient-to-br ${bgColor} flex flex-col transition-all duration-700`}>
+    <div className={`h-[100dvh] overflow-hidden bg-gradient-to-br ${bgColor} flex flex-col transition-all duration-700`}>
       <div className="p-4 flex justify-between items-center">
         <h1 className="text-3xl font-black text-white drop-shadow-lg">DeepTalk</h1>
-        <button
-          onClick={() => setShowLanguageMenu(!showLanguageMenu)}
-          className="p-3 rounded-2xl bg-white hover:bg-white/90 transition-all shadow-lg"
-        >
-          <Languages className="w-6 h-6 text-gray-800" />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onSwitchDesign}
+            className="px-2.5 py-2 rounded-2xl bg-white/90 hover:bg-white transition-all shadow-lg text-xs font-semibold text-gray-800 flex items-center gap-1"
+            aria-label={`Switch to Design ${nextDesign}`}
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            D{nextDesign}
+          </button>
+          <button
+            onClick={() => setShowLanguageMenu(!showLanguageMenu)}
+            className="p-3 rounded-2xl bg-white hover:bg-white/90 transition-all shadow-lg"
+            aria-label="Choose language"
+          >
+            <Languages className="w-6 h-6 text-gray-800" />
+          </button>
+        </div>
       </div>
 
       {showLanguageMenu && (
@@ -92,7 +108,7 @@ export default function Design4() {
         </div>
       )}
 
-      <div className="flex-1 flex flex-col items-center justify-center p-6">
+      <div className="flex-1 flex flex-col items-center justify-center p-6 overflow-hidden">
         <div className="w-full max-w-md">
           <AnimatePresence initial={false} custom={direction} mode="wait">
             <motion.div

@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
-import { ArrowLeft, ArrowRight, Languages } from "lucide-react";
+import { ArrowLeft, ArrowRight, Languages, RefreshCw } from "lucide-react";
 import { questions, type Language, languageNames } from "@/lib/hardcodedQuestions";
+
+interface Design3Props {
+  onSwitchDesign: () => void;
+  nextDesign: 3 | 4 | 5;
+}
 
 const variants = {
   enter: (direction: number) => ({
@@ -21,7 +26,7 @@ const variants = {
   }),
 };
 
-export default function Design3() {
+export default function Design3({ onSwitchDesign, nextDesign }: Design3Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [language, setLanguage] = useState<Language>("en");
   const [direction, setDirection] = useState(0);
@@ -48,17 +53,28 @@ export default function Design3() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-violet-900 flex flex-col">
+    <div className="h-[100dvh] overflow-hidden bg-gradient-to-br from-gray-900 via-purple-900 to-violet-900 flex flex-col">
       <div className="p-4 flex justify-between items-center">
         <h1 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
           DeepTalk
         </h1>
-        <button
-          onClick={() => setShowLanguageMenu(!showLanguageMenu)}
-          className="p-2 rounded-full border-2 border-cyan-400 hover:bg-cyan-400/20 transition-all"
-        >
-          <Languages className="w-6 h-6 text-cyan-400" />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onSwitchDesign}
+            className="px-2.5 py-2 rounded-full border-2 border-cyan-400/80 hover:bg-cyan-400/20 transition-all text-cyan-300 text-xs font-semibold flex items-center gap-1"
+            aria-label={`Switch to Design ${nextDesign}`}
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            D{nextDesign}
+          </button>
+          <button
+            onClick={() => setShowLanguageMenu(!showLanguageMenu)}
+            className="p-2 rounded-full border-2 border-cyan-400 hover:bg-cyan-400/20 transition-all"
+            aria-label="Choose language"
+          >
+            <Languages className="w-6 h-6 text-cyan-400" />
+          </button>
+        </div>
       </div>
 
       {showLanguageMenu && (
@@ -82,7 +98,7 @@ export default function Design3() {
         </div>
       )}
 
-      <div className="flex-1 flex flex-col items-center justify-center p-6">
+      <div className="flex-1 flex flex-col items-center justify-center p-6 overflow-hidden">
         <div className="w-full max-w-md" style={{ perspective: "1000px" }}>
           <AnimatePresence initial={false} custom={direction} mode="wait">
             <motion.div

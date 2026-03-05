@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
-import { ChevronLeft, ChevronRight, Globe2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Globe2, RefreshCw } from "lucide-react";
 import { questions, type Language, languageNames } from "@/lib/hardcodedQuestions";
+
+interface Design5Props {
+  onSwitchDesign: () => void;
+  nextDesign: 3 | 4 | 5;
+}
 
 const variants = {
   enter: (direction: number) => ({
@@ -21,7 +26,7 @@ const variants = {
   }),
 };
 
-export default function Design5() {
+export default function Design5({ onSwitchDesign, nextDesign }: Design5Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [language, setLanguage] = useState<Language>("en");
   const [direction, setDirection] = useState(0);
@@ -48,18 +53,29 @@ export default function Design5() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex flex-col">
+    <div className="h-[100dvh] overflow-hidden bg-gradient-to-br from-slate-50 to-slate-100 flex flex-col">
       <div className="p-5 flex justify-between items-center backdrop-blur-sm bg-white/50">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">DeepTalk</h1>
           <p className="text-xs text-slate-500">Skip the small talk</p>
         </div>
-        <button
-          onClick={() => setShowLanguageMenu(!showLanguageMenu)}
-          className="p-3 rounded-xl bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all"
-        >
-          <Globe2 className="w-5 h-5 text-slate-700" />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onSwitchDesign}
+            className="px-2.5 py-2 rounded-xl bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all text-xs font-semibold text-slate-700 flex items-center gap-1"
+            aria-label={`Switch to Design ${nextDesign}`}
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            D{nextDesign}
+          </button>
+          <button
+            onClick={() => setShowLanguageMenu(!showLanguageMenu)}
+            className="p-3 rounded-xl bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all"
+            aria-label="Choose language"
+          >
+            <Globe2 className="w-5 h-5 text-slate-700" />
+          </button>
+        </div>
       </div>
 
       {showLanguageMenu && (
@@ -83,7 +99,7 @@ export default function Design5() {
         </div>
       )}
 
-      <div className="flex-1 flex flex-col items-center justify-center p-6">
+      <div className="flex-1 flex flex-col items-center justify-center p-6 overflow-hidden">
         <div className="w-full max-w-md">
           <AnimatePresence initial={false} custom={direction} mode="wait">
             <motion.div

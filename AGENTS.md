@@ -14,6 +14,14 @@
 - Start production build: `npm run start`
 - Type check: `npm run check`
 
+## Mini App Deployment Target
+- Telegram Mini App production URL: `https://deeptalkdeck.vercel.app/`.
+- For production updates, deploy to the linked Vercel project (not claimable preview deploys).
+- Preferred deploy flow:
+  - `bash scripts/deploy.sh` (handles project link + production deploy + alias to mini-app domain)
+  - If the machine is not authenticated yet, run `npx vercel login` once first.
+- After deploy, verify the live URL shows the change before handing off.
+
 ## Style and Conventions
 - Language: TypeScript (strict mode enabled). Keep new code fully typed; avoid `any` unless unavoidable.
 - Modules: ESM imports/exports with path alias `@/*`.

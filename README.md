@@ -102,6 +102,8 @@ npm run start
 - `npm run build` outputs the frontend to `dist/public` and bundles Express server entry to `dist/index.js`.
 - `vercel.json` is configured for Vite output (`dist/public`).
 - On Vercel, Telegram verification logic also exists as `api/telegram/verify.ts` for serverless API routing.
+- Telegram Mini App production domain is `https://deeptalkdeck.vercel.app/`.
+- Use `bash scripts/deploy.sh` for production releases so deployments always re-alias to the mini app domain.
 
 ## Changes Since `dba81f36edb5461b53ea459fdd813c02c2f72174`
 

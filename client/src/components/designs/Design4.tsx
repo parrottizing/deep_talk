@@ -3,6 +3,8 @@ import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { Globe2, RefreshCw, SkipBack, SkipForward } from "lucide-react";
 import { questions, type Language, languageNames } from "@/lib/hardcodedQuestions";
 import { createShuffledIndices } from "@/lib/questionOrder";
+import { captureEvent } from "@/lib/analytics";
+import { getUiText } from "@/lib/uiText";
 
 interface Design4Props {
   onSwitchDesign: () => void;
@@ -96,13 +98,29 @@ export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
   } as CSSProperties;
 
   const handleNext = () => {
+    const nextPosition = (currentPosition + 1) % questionOrder.length;
     setDirection(1);
-    setCurrentPosition((prev) => (prev + 1) % questionOrder.length);
+    setCurrentPosition(nextPosition);
+    captureEvent("core_action_completed", {
+      action: "question_navigate",
+      direction: "next",
+      design_id: 4,
+      question_position: nextPosition + 1,
+      language,
+    });
   };
 
   const handlePrev = () => {
+    const previousPosition = (currentPosition - 1 + questionOrder.length) % questionOrder.length;
     setDirection(-1);
-    setCurrentPosition((prev) => (prev - 1 + questionOrder.length) % questionOrder.length);
+    setCurrentPosition(previousPosition);
+    captureEvent("core_action_completed", {
+      action: "question_navigate",
+      direction: "previous",
+      design_id: 4,
+      question_position: previousPosition + 1,
+      language,
+    });
   };
 
   const handleSwipe = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
@@ -119,7 +137,13 @@ export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
         <h1 className="text-3xl font-black text-white drop-shadow-lg">DeepTalk</h1>
         <div className="flex items-center gap-2">
           <button
-            onClick={onSwitchDesign}
+            onClick={() => {
+              captureEvent("design_switch_clicked", {
+                from_design: 4,
+                to_design: nextDesign,
+              });
+              onSwitchDesign();
+            }}
             className="px-2.5 py-2 rounded-2xl bg-white/90 hover:bg-white transition-all shadow-lg text-xs font-semibold text-gray-800 flex items-center gap-1"
             aria-label={`Switch to Design ${nextDesign}`}
           >
@@ -149,6 +173,10 @@ export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
               onClick={() => {
                 setLanguage(lang);
                 setShowLanguageMenu(false);
+                captureEvent("language_changed", {
+                  design_id: 4,
+                  language: lang,
+                });
               }}
               className={`block w-full text-left px-5 py-3 rounded-xl transition-all font-semibold ${
                 language === lang
@@ -216,7 +244,7 @@ export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
         </div>
 
         <p className="mt-6 text-base text-white font-bold drop-shadow-lg">
-          Swipe or tap for next question
+          {getUiText(language, "swipeHint")}
         </p>
       </div>
     </div>

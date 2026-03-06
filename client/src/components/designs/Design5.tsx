@@ -3,6 +3,8 @@ import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { ChevronLeft, ChevronRight, Globe2, RefreshCw } from "lucide-react";
 import { questions, type Language, languageNames } from "@/lib/hardcodedQuestions";
 import { createShuffledIndices } from "@/lib/questionOrder";
+import { captureEvent } from "@/lib/analytics";
+import { getUiText } from "@/lib/uiText";
 
 interface Design5Props {
   onSwitchDesign: () => void;
@@ -50,13 +52,29 @@ export default function Design5({ onSwitchDesign, nextDesign }: Design5Props) {
       : 0;
 
   const handleNext = () => {
+    const nextPosition = (currentPosition + 1) % questionOrder.length;
     setDirection(1);
-    setCurrentPosition((prev) => (prev + 1) % questionOrder.length);
+    setCurrentPosition(nextPosition);
+    captureEvent("core_action_completed", {
+      action: "question_navigate",
+      direction: "next",
+      design_id: 5,
+      question_position: nextPosition + 1,
+      language,
+    });
   };
 
   const handlePrev = () => {
+    const previousPosition = (currentPosition - 1 + questionOrder.length) % questionOrder.length;
     setDirection(-1);
-    setCurrentPosition((prev) => (prev - 1 + questionOrder.length) % questionOrder.length);
+    setCurrentPosition(previousPosition);
+    captureEvent("core_action_completed", {
+      action: "question_navigate",
+      direction: "previous",
+      design_id: 5,
+      question_position: previousPosition + 1,
+      language,
+    });
   };
 
   const handleSwipe = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
@@ -76,7 +94,13 @@ export default function Design5({ onSwitchDesign, nextDesign }: Design5Props) {
         </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={onSwitchDesign}
+            onClick={() => {
+              captureEvent("design_switch_clicked", {
+                from_design: 5,
+                to_design: nextDesign,
+              });
+              onSwitchDesign();
+            }}
             className="px-2.5 py-2 rounded-xl bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all text-xs font-semibold text-slate-700 flex items-center gap-1"
             aria-label={`Switch to Design ${nextDesign}`}
           >
@@ -101,6 +125,10 @@ export default function Design5({ onSwitchDesign, nextDesign }: Design5Props) {
               onClick={() => {
                 setLanguage(lang);
                 setShowLanguageMenu(false);
+                captureEvent("language_changed", {
+                  design_id: 5,
+                  language: lang,
+                });
               }}
               className={`block w-full text-left px-4 py-3 rounded-xl transition-all ${
                 language === lang
@@ -180,7 +208,7 @@ export default function Design5({ onSwitchDesign, nextDesign }: Design5Props) {
         </div>
 
         <p className="mt-6 text-sm text-slate-600">
-          Swipe cards to explore meaningful conversations
+          {getUiText(language, "swipeHint")}
         </p>
       </div>
     </div>

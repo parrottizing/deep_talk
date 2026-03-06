@@ -101,11 +101,10 @@ export default function Design5({ onSwitchDesign, nextDesign }: Design5Props) {
               });
               onSwitchDesign();
             }}
-            className="px-2.5 py-2 rounded-xl bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all text-xs font-semibold text-slate-700 flex items-center gap-1"
+            className="p-2 rounded-xl bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all text-slate-700 flex items-center justify-center"
             aria-label={`Switch to Design ${nextDesign}`}
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            D{nextDesign}
           </button>
           <button
             onClick={() => setShowLanguageMenu(!showLanguageMenu)}

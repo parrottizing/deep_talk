@@ -144,11 +144,10 @@ export default function Design4({ onSwitchDesign, nextDesign }: Design4Props) {
               });
               onSwitchDesign();
             }}
-            className="px-2.5 py-2 rounded-2xl bg-white/90 hover:bg-white transition-all shadow-lg text-xs font-semibold text-gray-800 flex items-center gap-1"
+            className="p-2 rounded-2xl bg-white/90 hover:bg-white transition-all shadow-lg text-gray-800 flex items-center justify-center"
             aria-label={`Switch to Design ${nextDesign}`}
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            D{nextDesign}
           </button>
           <button
             onClick={() => setShowLanguageMenu(!showLanguageMenu)}

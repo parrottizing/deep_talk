@@ -8,7 +8,7 @@ import { getUiText } from "@/lib/uiText";
 
 interface Design5Props {
   onSwitchDesign: () => void;
-  nextDesign: 3 | 4 | 5;
+  nextDesign: 4 | 5;
 }
 
 const variants = {

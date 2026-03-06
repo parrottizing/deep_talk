@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import Design3 from "@/components/designs/Design3";
 import Design4 from "@/components/designs/Design4";
 import Design5 from "@/components/designs/Design5";
 import { useTelegram } from "@/hooks/useTelegram";
 import { captureEvent, identifyUser, registerSuperProperties } from "@/lib/analytics";
 
-type DesignId = 3 | 4 | 5;
+type DesignId = 4 | 5;
 
-const designs: DesignId[] = [3, 4, 5];
+const designs: DesignId[] = [4, 5];
 
 const getNextDesign = (currentDesign: DesignId): DesignId => {
   const currentIndex = designs.findIndex((design) => design === currentDesign);
@@ -31,7 +30,7 @@ interface TelegramVerifyResponse {
 }
 
 export default function Main() {
-  const [currentDesign, setCurrentDesign] = useState<DesignId>(3);
+  const [currentDesign, setCurrentDesign] = useState<DesignId>(4);
   const { tg, user } = useTelegram();
   const hasTrackedOpen = useRef(false);
   const hasVerifiedTelegramAuth = useRef(false);
@@ -157,9 +156,6 @@ export default function Main() {
 
   return (
     <div className="h-[100dvh] overflow-hidden">
-      {currentDesign === 3 && (
-        <Design3 onSwitchDesign={handleSwitchDesign} nextDesign={nextDesign} />
-      )}
       {currentDesign === 4 && (
         <Design4 onSwitchDesign={handleSwitchDesign} nextDesign={nextDesign} />
       )}

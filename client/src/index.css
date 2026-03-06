@@ -185,28 +185,3 @@
     var(--d4-scroll-hover-end, #8b5cf6)
   );
 }
-
-/* Design 3 language menu scrollbar */
-.design3-language-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: #22d3ee rgba(17, 24, 39, 0.72);
-}
-
-.design3-language-scroll::-webkit-scrollbar {
-  width: 9px;
-}
-
-.design3-language-scroll::-webkit-scrollbar-track {
-  background: rgba(17, 24, 39, 0.72);
-  border-radius: 9999px;
-}
-
-.design3-language-scroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #22d3ee, #a855f7);
-  border-radius: 9999px;
-  border: 1px solid rgba(34, 211, 238, 0.35);
-}
-
-.design3-language-scroll::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #06b6d4, #9333ea);
-}

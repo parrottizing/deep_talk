@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { TelegramUser } from '@/lib/types';
+import { useEffect, useState } from "react";
+import { TelegramUser } from "@/lib/types";
 
 export function useTelegram() {
   const [user, setUser] = useState<TelegramUser | null>(null);
@@ -67,10 +67,12 @@ export function useTelegram() {
   };
   
   // Function to trigger haptic feedback
-  const hapticFeedback = (style: 'light' | 'medium' | 'heavy' | 'success' | 'error' | 'warning') => {
+  const hapticFeedback = (
+    style: "light" | "medium" | "heavy" | "success" | "error" | "warning",
+  ) => {
     if (!tg || !tg.HapticFeedback) return;
     
-    if (style === 'light' || style === 'medium' || style === 'heavy') {
+    if (style === "light" || style === "medium" || style === "heavy") {
       tg.HapticFeedback.impactOccurred(style);
     } else {
       tg.HapticFeedback.notificationOccurred(style);

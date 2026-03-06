@@ -1,13 +1,3 @@
-export interface Question {
-  id?: number;
-  text: string;
-}
-
-export interface Favorite {
-  id: number;
-  text: string;
-}
-
 export interface TelegramUser {
   id: string;
   first_name: string;

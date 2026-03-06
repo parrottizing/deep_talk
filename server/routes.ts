@@ -4,10 +4,48 @@ import { storage } from "./storage";
 import { generateQuestion } from "./groq";
 import { insertFavoriteSchema, insertQuestionSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
+import { z } from "zod";
+import { verifyTelegramInitData } from "./telegramAuth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Create API routes
   const api = express.Router();
+
+  const verifyTelegramBodySchema = z.object({
+    initData: z.string().min(1, "initData is required"),
+  });
+
+  api.post("/telegram/verify", (req, res) => {
+    const parseResult = verifyTelegramBodySchema.safeParse(req.body);
+    if (!parseResult.success) {
+      return res.status(400).json({
+        valid: false,
+        message: "Invalid request body",
+      });
+    }
+
+    const botToken = process.env.TELEGRAM_BOT_TOKEN;
+    if (!botToken) {
+      return res.status(503).json({
+        valid: false,
+        message: "TELEGRAM_BOT_TOKEN is not configured",
+      });
+    }
+
+    try {
+      const verified = verifyTelegramInitData(parseResult.data.initData, botToken);
+      return res.json({
+        valid: true,
+        ...verified,
+      });
+    } catch (error) {
+      console.error("Telegram init data verification failed:", error);
+      return res.status(401).json({
+        valid: false,
+        message: "Telegram init data is invalid or expired",
+      });
+    }
+  });
   
   // Get a new question (either from Groq or fallback)
   api.get("/question", async (req, res) => {
